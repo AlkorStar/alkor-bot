@@ -1,64 +1,25 @@
-require: slotfilling/slotFilling.sc
-  module = sys.zb-common
 theme: /
+    state: /hello
+        q!: *start
+        q!: * (привет/здравствуй*/~добрый (~утро/~вечер/~день/~ночь)) *
+        random:
+            a: Привет! Я бот-помощник. Я умею говорить о погоде и курсе валют
+            a: Привет, чем я могу тебе помочь? Я умею говорить о погоде и курсе валют
 
-    state: Start
-        q!: $regex</start>
-        script: $jsapi.startSession();
-        a: Привет! я бот-помощник, который поможет тебе подобрать обучение по продуктам компании Just AI.
-        buttons:
-            "Подобрать обучение" -> /AiAgent
+    state: /weather
+        q!: * (погода) *
+        random:
+            a: Сегодня очень хорошая погода. В вашем городе +18°C
+            a: Сегодня плохая погода. Советую запастись зонтиками и одеваться теплее.
 
-    state: AiAgent
-        q!: Подобрать обучение
-        AIAgent: 
-            id = educationAssistant
-            model = gpt-4o
-            temperature = 0.8
-            topP = 1
-            maxTokens = 4000
-            role = Агент по продаже обучения по продуктам Just AI
-            goal = Собрать информацию для каких продуктов нужно обучение, дата начала обучения, сколько человек участвуют в обучении и какой у них уровень подготовки.
-            instructions = Отвечай на языке пользователя. В конце уточни корректность введенных данных от пользователя. В начале уточни, что требует пользователь
-            nextState = /Bye
-            requiredData = 
-                [
-                      {
-                          "name":"products",
-                          "type":"string",
-                          "description":"Интересующие продукты",
-                          "reasonForQuestion":"Для подбора обучения нужно знать, по какому продукту оно нужно"
-                      },
-                      {
-                          "name":"startDate",
-                          "type":"string",
-                          "description":"Желаемая дата начала обучения"
-                      },
-                      {
-                          "name":"participantsNumber",
-                          "type":"number",
-                          "description":"Количество участников обучения"
-                      },
-                      {
-                          "name":"participantsLevel",
-                          "type":"string",
-                          "description":"Уровень подготовки участников перед курсом"
-                      }
-                ]
-            
-            
-    state: Bye
-        script:
-            $client.trainingInfo = $session.llmContext.userData;
-        a: Сохранил данные об обучении. В ближайшее время с вами свяжется наш специалист, чтобы обсудить детали.
-        a: До свидания!
-        buttons:
-            "Начать сначала" -> /Start
+    state: /currency
+        q!: * (курс) *
+        random:
+            a: Курс доллара 92.50 ₽
+            a: Курс доллара 92.50 ₽. Не очень хорошо, правда?
 
-    state: NoMatch
+    state: /NoMatch
         event!: noMatch
-        a: Я не понял. Вы сказали: {{$request.query}}
-
-    state: Match
-        event!: match
-        a: {{$context.intent.answer}}
+        random:
+            a: На такое я еще не умею отвечать
+            a: Не понял. Спросите погоду или курс.
